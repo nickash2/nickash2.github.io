@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="670" viewBox="0 0 1200 670" role="img" aria-labelledby="title desc">
+<title id="title">Coding comprehension with and without AI</title><desc id="desc">Mean post-task quiz scores: 67% without AI assistance, 50% with AI assistance. 52 software engineers, randomised study.</desc>
+<rect width="1200" height="670" fill="#faf8f3"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" fill="#252923">
+<text x="64" y="58" font-size="17" font-weight="bold" letter-spacing="3" fill="#756d5e">FIG. 01  /  EMPIRICAL EVIDENCE</text>
+<text x="64" y="113" font-size="35" font-weight="bold">Coding comprehension after AI assistance</text>
+<text x="64" y="152" font-size="22" fill="#696c64">Mean score on a post-task knowledge quiz</text>
+<g stroke="#dfdcd4" stroke-width="1.5"><path d="M294 192V490 M504 192V490 M714 192V490 M924 192V490 M1134 192V490"/></g>
+<text x="64" y="265" font-size="25" font-weight="bold">Without AI</text>
+<rect x="294" y="218" width="562.8" height="76" rx="3" fill="#476b61"/>
+<text x="874" y="268" font-size="34" font-weight="bold" fill="#476b61">67%</text>
+<text x="64" y="394" font-size="25" font-weight="bold">With AI</text>
+<rect x="294" y="347" width="420" height="76" rx="3" fill="#a96c42"/>
+<text x="731" y="397" font-size="34" font-weight="bold" fill="#a96c42">50%</text>
+<path d="M294 490H1134" stroke="#8c8b82" stroke-width="1.5"/>
+<g font-size="19" fill="#696c64" text-anchor="middle"><text x="294" y="520">0%</text><text x="504" y="520">25%</text><text x="714" y="520">50%</text><text x="924" y="520">75%</text><text x="1134" y="520">100%</text></g>
+<path d="M64 555H1136" stroke="#d7d2c8"/>
+<text x="64" y="589" font-size="21" font-weight="bold">17 percentage-point difference</text>
+<text x="64" y="624" font-size="17" fill="#696c64">Shen &amp; Tamkin (2026) · 52 software engineers · p = 0.01 · Immediate comprehension, not long-term skill.</text>
+</g></svg>

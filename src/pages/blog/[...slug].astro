@@ -25,7 +25,13 @@ const Content = rendered?.Content;
 
 {
   post && Content ? (
-    <BaseLayout title={`${post.data.title} - ${siteConfig.name}`} description={post.data.description} type="article">
+    <BaseLayout
+      title={`${post.data.title} - ${siteConfig.name}`}
+      description={post.data.description}
+      type="article"
+      tags={post.data.tags}
+      socialImage={post.data.socialImage}
+    >
       <article class="px-6 sm:px-12 md:px-16 pt-28 pb-20 md:pt-36 md:pb-28">
         <div class="mx-auto max-w-[68ch]">
           <a

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">The competence gap</title><desc id="desc">Illustrative curves show assisted output increasing faster than independent competence with increasing delegation without equivalent learning. No empirical data.</desc>
+<rect width="1200" height="760" fill="#faf8f3"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" fill="#252923">
+<text x="64" y="58" font-size="17" font-weight="bold" letter-spacing="3" fill="#756d5e">FIG. 02  /  CONCEPTUAL MODEL</text>
+<text x="64" y="113" font-size="39" font-weight="bold">The competence gap</text>
+<text x="64" y="151" font-size="22" fill="#696c64">When producing work becomes easier than understanding it</text>
+<g stroke="#dedbd2" stroke-width="1.3" stroke-dasharray="5 8"><path d="M129 263H1090 M129 349H1090 M129 435H1090 M129 521H1090"/></g>
+<path d="M129 571 C300 552 450 468 590 378 S920 226 1090 210 L1090 438 C870 459 740 488 590 508 S300 552 129 571 Z" fill="#e6c9ac" fill-opacity=".57"/>
+<path d="M129 571 C300 552 450 468 590 378 S920 226 1090 210" stroke="#a96c42" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M129 571 C300 552 440 530 590 508 S870 459 1090 438" stroke="#476b61" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M129 190V600H1090" fill="none" stroke="#77796f" stroke-width="2"/>
+<text x="1089" y="194" font-size="25" font-weight="bold" fill="#a96c42" text-anchor="end">AI-assisted output</text>
+<text x="1089" y="505" font-size="25" font-weight="bold" fill="#476b61" text-anchor="end">Independent competence</text>
+<path d="M1016 229H1030 M1023 229V445 M1016 445H1030" stroke="#886e54" stroke-width="2" fill="none"/>
+<text x="840" y="357" text-anchor="middle" font-size="24" font-weight="bold" fill="#68492e">Potential gap</text>
+<text x="840" y="387" text-anchor="middle" font-size="19" fill="#68492e">Mistaking output for expertise</text>
+<text x="610" y="643" font-size="22" fill="#555b51" text-anchor="middle">Increasing delegation without equivalent learning</text>
+<text x="55" y="395" transform="rotate(-90 55 395)" font-size="22" fill="#555b51" text-anchor="middle">Relative capability</text>
+<path d="M64 676H1136" stroke="#d7d2c8"/>
+<text x="64" y="714" font-size="19" fill="#696c64">Illustrative only. The curves are hypothetical and do not represent measured data.</text>
+</g></svg>

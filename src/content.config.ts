@@ -8,6 +8,11 @@ const blog = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    tags: z.array(z.string()).optional(),
+    socialImage: z.object({
+      src: z.string(),
+      alt: z.string(),
+    }).optional(),
     // Required on purpose: a post is only published when it explicitly says `draft: false`.
     draft: z.boolean(),
   }),
