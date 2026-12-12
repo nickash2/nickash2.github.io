@@ -1,0 +1,222 @@
+---
+interface Props {
+  hero?: boolean;
+}
+const { hero = false } = Astro.props;
+const id = hero ? "featured-oct" : "oct";
+
+// DenseNet121 block outputs from the credited architecture figure. The stacks
+// and moving light are schematic, not activations from a patient image.
+const blocks = [
+  { size: 56, channels: 256, side: 104, depth: 20, color: "#b494ff" },
+  { size: 28, channels: 512, side: 81, depth: 33, color: "#9b8cff" },
+  { size: 14, channels: 1024, side: 63, depth: 52, color: "#839fff" },
+  { size: 7, channels: 1024, side: 49, depth: 52, color: "#76c6ff" },
+].map((block, i) => ({
+  ...block,
+  x: hero ? 127 + i * 195 : 85 + i * 143,
+  y: hero ? 290 - i * 43 : 107,
+  side: block.side * (hero ? 1.92 : 1),
+  depth: block.depth * (hero ? 1.5 : 1),
+}));
+
+// Strands converge as the spatial resolution decreases between dense blocks.
+const strandCount = hero ? 15 : 7;
+const bridges = blocks.slice(1).map((next, index) => {
+  const block = blocks[index];
+  const start = block.x + block.depth / 2 + block.side * 0.21;
+  const end = next.x - next.depth / 2 - next.side * 0.21;
+  const mid = (start + end) / 2;
+  return Array.from({ length: strandCount }, (_, i) => {
+    const row = i / (strandCount - 1) - 0.5;
+    const a = block.y + block.depth * 0.14 + (row * 0.86 - 0.1) * block.side;
+    const b = next.y - next.depth * 0.14 + (row * 0.72 + 0.1) * next.side;
+    return `M${start} ${a.toFixed(2)} C${mid} ${a.toFixed(2)} ${mid} ${b.toFixed(2)} ${end} ${b.toFixed(2)}`;
+  }).join("");
+});
+
+// Draw a repeatable, irregular set of lit squares aligned to this block’s grid.
+function litCells(size: number) {
+  let seed = size;
+  const cell = () => Math.floor(((seed = (seed * 16807) % 2147483647) / 2147483647) * size);
+  return Array.from({ length: 3 * size }, () => `M${cell()} ${cell() + 0.5}h1`).join("");
+}
+---
+
+<svg
+  class:list={["classifier", { hero }]}
+  viewBox={hero ? "0 0 840 550" : "0 0 600 228"}
+  role="img"
+  aria-label="DenseNet121 for OCT classification. Its four dense blocks output feature maps of 56 by 56 with 256 channels, 28 by 28 with 512 channels, 14 by 14 with 1,024 channels and 7 by 7 with 1,024 channels. The light illustrates the sequence of blocks."
+>
+  <defs>
+    <linearGradient id={`${id}-depth`} x2=".95" y2=".6">
+      <stop stop-color="#fff" stop-opacity=".14" />
+      <stop offset="1" stop-color="#090e36" stop-opacity=".68" />
+    </linearGradient>
+    <linearGradient id={`${id}-sweep`}>
+      <stop stop-color="#a8d7ff" stop-opacity="0" />
+      <stop offset=".76" stop-color="#c5e0ff" stop-opacity=".6" />
+      <stop offset=".85" stop-color="#fff" />
+      <stop offset=".9" stop-color="#d5eaff" stop-opacity=".38" />
+      <stop offset="1" stop-color="#9cdfff" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id={`${id}-face`}>
+      <rect width="100" height="100" />
+    </clipPath>
+    {blocks.map(({ size, color }, i) => (
+      <>
+        <radialGradient id={`${id}-halo-${i}`}>
+          <stop stop-color={color} stop-opacity=".72" />
+          <stop offset=".58" stop-color={color} stop-opacity=".24" />
+          <stop offset="1" stop-color={color} stop-opacity="0" />
+        </radialGradient>
+        <pattern id={`${id}-cells-${i}`} width={100 / size} height={100 / size} patternUnits="userSpaceOnUse">
+          <path
+            d={`M0 ${100 / size}V0H${100 / size}`}
+            stroke="#fff"
+            stroke-width={Math.min(1.6, 32 / size)}
+            opacity=".65"
+            fill="none"
+          />
+        </pattern>
+      </>
+    ))}
+  </defs>
+
+  {bridges.map((d, i) => (
+    <g fill="none" stroke={blocks[i].color} stroke-linecap="round">
+      <path d={d} stroke-width="1.25" opacity=".48" />
+      <path
+        d={d}
+        class="signal"
+        pathLength={strandCount}
+        stroke="#eaf7ff"
+        stroke-width={hero ? 3.3 : 2.8}
+        stroke-dasharray=".15 .85"
+        opacity="0"
+      />
+    </g>
+  ))}
+
+  {blocks.map(({ side, size, channels, depth, color, x, y }, i) => (
+    <g class="block-stage" transform={`translate(${x} ${y})`} color={color} data-depth={depth}>
+      <g class="volume" style={`--lift: ${i % 2 ? 18 : -18}px`}>
+        <circle class="halo" r={hero ? side * 0.72 + 96 : 102} fill={`url(#${id}-halo-${i})`} opacity="0" />
+        <g transform={`translate(${-side * 0.33 - depth / 2} ${-side * 0.34 - depth * 0.14})`}>
+          {Array.from({ length: Math.ceil(depth / (hero ? 6 : 4)) }, (_, layer) => {
+            const offset = depth - layer * (hero ? 6 : 4);
+            return (
+              <g transform={`translate(${offset} ${offset * 0.28}) matrix(.66 -.32 0 1 0 0)`}>
+                <rect
+                  width={side}
+                  height={side}
+                  stroke={color}
+                  fill={color}
+                  fill-opacity=".09"
+                  stroke-opacity=".84"
+                  stroke-width={hero ? 1.8 : 1.3}
+                />
+              </g>
+            );
+          })}
+          <g class="slice" opacity="0">
+            <rect
+              transform="matrix(.66 -.32 0 1 0 0)"
+              width={side}
+              height={side}
+              fill={color}
+              fill-opacity=".44"
+              stroke="#edfaff"
+              stroke-width="3"
+            />
+          </g>
+          <g transform={`matrix(.66 -.32 0 1 0 0) scale(${side / 100})`}>
+            <rect width="100" height="100" fill="#141938" />
+            <rect width="100" height="100" fill={color} fill-opacity=".42" />
+            <rect width="100" height="100" fill={`url(#${id}-depth)`} />
+            <g class="lit" opacity="0">
+              <rect width="100" height="100" fill={color} opacity=".56" />
+              <path d={litCells(size)} transform={`scale(${100 / size})`} stroke="#e4faff" opacity=".8" />
+            </g>
+            <rect
+              width="100"
+              height="100"
+              fill={`url(#${id}-cells-${i})`}
+              stroke={color}
+              stroke-width={146 / side}
+            />
+            <g clip-path={`url(#${id}-face)`}>
+              <rect class="sweep" x="-60" width="60" height="100" fill={`url(#${id}-sweep)`} />
+            </g>
+          </g>
+        </g>
+      </g>
+      {hero && (
+        <text class="block-label" text-anchor="middle" y={side * 0.66 + 37}>
+          BLOCK 0{i + 1}
+        </text>
+      )}
+      <text class="dimensions" text-anchor="middle" y={hero ? side * 0.66 + 63 : 104} fill="currentColor">
+        {size}×{size}×{channels}
+      </text>
+    </g>
+  ))}
+</svg>
+{!hero && (
+  <p>
+    Dense block outputs <span>·</span> Height × width × channels
+  </p>
+)}
+
+<style>
+  .dimensions {
+    font: 500 15.5px var(--font-mono);
+  }
+  .hero {
+    overflow: visible;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+  }
+  .block-label {
+    font: 500 14px var(--font-mono);
+    letter-spacing: 0.1em;
+    fill: #c8d3e6;
+  }
+  .hero .dimensions {
+    font-size: 19px;
+  }
+  @container (width < 460px) {
+    .dimensions {
+      font-size: 19px;
+    }
+  }
+  @media (max-width: 1080px) {
+    .hero .block-label {
+      font-size: 19px;
+    }
+    .hero .dimensions {
+      font-size: 23px;
+    }
+  }
+  p {
+    text-align: center;
+    font-size: clamp(0.68rem, 1.03vw, 0.875rem);
+    color: #cfdaee;
+    padding: 0.35rem 0.5rem calc(var(--inset) * 0.82);
+  }
+  span {
+    margin-inline: 0.35em;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .volume {
+      transform: translateY(calc((var(--art-progress, 0.5) - 0.5) * var(--lift)));
+    }
+  }
+</style>
+<script>
+  import { mountClassifier } from "../../scripts/classifier";
+  document.querySelectorAll<SVGSVGElement>(".classifier").forEach(mountClassifier);
+</script>

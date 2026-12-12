@@ -2,11 +2,11 @@
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostList from "../../components/PostList.astro";
-import { getPosts, formatDate, type Post } from "../../lib/blog";
+import Icon from "../../components/Icon.astro";
+import { getPosts, formatDate, readingTime, type Post } from "../../lib/blog";
 import { siteConfig } from "../../config";
 
-// One route for both /blog/ and /blog/<post>/. While there are no
-// published posts, production builds emit neither (drafts render in dev only).
+// Production only includes the archive and its nav link when there are published posts.
 export async function getStaticPaths() {
   const posts = await getPosts();
   if (posts.length === 0) return [];
@@ -15,124 +15,206 @@ export async function getStaticPaths() {
     ...posts.map((post) => ({ params: { slug: post.id }, props: { post } })),
   ];
 }
-
 type Props = { posts: Post[]; post?: undefined } | { post: Post; posts?: undefined };
-
 const { posts, post } = Astro.props;
 const rendered = post ? await render(post) : undefined;
 const Content = rendered?.Content;
+const chapters = rendered?.headings.filter(({ depth }) => depth === 2) ?? [];
 ---
 
-{
-  post && Content ? (
-    <BaseLayout
-      title={`${post.data.title} - ${siteConfig.name}`}
-      description={post.data.description}
-      type="article"
-      tags={post.data.tags}
-      socialImage={post.data.socialImage}
-    >
-      <article class="px-6 sm:px-12 md:px-16 pt-28 pb-20 md:pt-36 md:pb-28">
-        <div class="mx-auto max-w-[68ch]">
-          <a
-            href="/blog/"
-            class="-ml-1 inline-flex items-center gap-1.5 min-h-11 px-1 font-mono text-sm text-gray-400 hover:text-gray-100 transition-colors"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5M11 18l-6-6 6-6" />
-            </svg>
-            All posts
-          </a>
-
-          <header class="mt-8">
-            <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-accent-text">
-              <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-              {post.data.updatedDate && (
-                <span class="text-gray-400">
-                  Updated <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time>
-                </span>
-              )}
-            </p>
-            <h1 class="mt-4 text-4xl sm:text-5xl font-bold leading-[1.05] tracking-[-0.03em] text-gray-100 text-balance">
-              {post.data.title}
-            </h1>
-            <p class="mt-6 text-xl sm:text-2xl leading-snug text-gray-300 text-pretty">{post.data.description}</p>
-          </header>
-
-          {post.data.draft && (
-            <p class="mt-8 rounded-md border border-amber-300/40 px-4 py-3 text-sm leading-relaxed text-amber-100">
-              <strong class="font-semibold">Draft.</strong> Visible only in local development; it is not included in
-              production builds. Set <code class="font-mono">draft: false</code> to publish.
-            </p>
+{post && Content ? (
+  <BaseLayout
+    title={`${post.data.title} — ${siteConfig.name}`}
+    description={post.data.description}
+    type="article"
+    tags={post.data.tags}
+    socialImage={post.data.socialImage}
+  >
+    <article class="wrap story">
+      <a class="text-link mt-6 text-muted md:mt-10" href="/blog/">
+        <Icon name="left" /> All posts
+      </a>
+      <header class="story-heading">
+        <p class="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+          <time datetime={post.data.pubDate.toISOString()} class="text-accent">
+            {formatDate(post.data.pubDate)}
+          </time>
+          <span aria-hidden="true">/</span>
+          {readingTime(post)}
+          {post.data.updatedDate && (
+            <span>
+              Updated{" "}
+              <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time>
+            </span>
           )}
-
-          <div class="article-body mt-12 border-t border-gray-700/70 pt-10">
-            <Content />
+        </p>
+        <h1 class="page-title mt-6">{post.data.title}</h1>
+        <p class="deck">{post.data.description}</p>
+        <p class="mt-7 text-base text-body">
+          By{" "}
+          <a href="/#about" class="text-ink hover:text-accent">
+            {siteConfig.name}
+          </a>
+        </p>
+        {post.data.draft && (
+          <p class="mt-8 rounded-md border border-amber-300/40 px-4 py-3 text-sm leading-relaxed text-amber-100">
+            <strong>Draft.</strong> Only visible in local development. Set <code>draft: false</code> to
+            publish.
+          </p>
+        )}
+      </header>
+      <div class="reading-grid border-t border-line">
+        {chapters.length > 1 && (
+          <nav class="chapter-nav" aria-label="Article sections">
+            <p class="eyebrow mb-5 text-muted">On this page</p>
+            <ol>
+              {chapters.map(({ slug, text }) => (
+                <li>
+                  <a href={`#${slug}`}>{text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div class="article-body">
+          <Content />
+          <div class="mt-14 flex items-center justify-between border-t border-line pt-7">
+            <a class="text-link" href="/blog/">
+              <Icon name="left" /> All posts
+            </a>
+            <a class="text-link" href="#top">
+              Back to top <Icon name="up" />
+            </a>
           </div>
         </div>
-      </article>
-    </BaseLayout>
-  ) : (
-    <BaseLayout title={`Blog - ${siteConfig.name}`} description={`Blog posts by ${siteConfig.name}.`}>
-      <section aria-labelledby="blog-heading" class="px-6 sm:px-12 md:px-16 lg:px-24 pt-28 pb-20 md:pt-36 md:pb-28">
-        <div class="mx-auto max-w-4xl">
-          <h1
-            id="blog-heading"
-            class="text-5xl sm:text-6xl font-bold tracking-[-0.03em] text-gray-100"
-          >
-            Blog
-          </h1>
-          <div class="w-[75px] h-[5px] mt-2 mb-12 rounded-full bg-accent" aria-hidden="true"></div>
-          <PostList posts={posts ?? []} headingLevel="h2" />
-        </div>
-      </section>
-    </BaseLayout>
-  )
-}
-
+      </div>
+    </article>
+  </BaseLayout>
+) : (
+  <BaseLayout
+    title={`Blog — ${siteConfig.name}`}
+    description={`Essays on machine learning, research and teaching by ${siteConfig.name}.`}
+  >
+    <section aria-labelledby="archive-heading" class="wrap pb-20 md:pb-28">
+      <header class="section-pad mb-12 border-b border-line md:mb-16">
+        <h1 id="archive-heading" class="page-title">
+          Blog<span class="text-accent">.</span>
+        </h1>
+        <p class="deck">Notes on building, studying, and teaching AI.</p>
+      </header>
+      <PostList posts={posts ?? []} headingLevel="h2" />
+    </section>
+  </BaseLayout>
+)}
+<style>
+  .story {
+    max-width: 72rem;
+  }
+  .story-heading {
+    padding-block: clamp(2rem, 4vw, 3.75rem) clamp(2.5rem, 5vw, 4rem);
+  }
+  .story-heading h1 {
+    max-width: 23ch;
+  }
+  .deck {
+    max-width: 53ch;
+    margin-top: 1.45rem;
+    color: var(--body);
+    font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+    line-height: 1.5;
+    letter-spacing: -0.024em;
+    text-wrap: pretty;
+  }
+  .reading-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 45rem) minmax(12rem, 16rem);
+    justify-content: space-between;
+    align-items: start;
+    gap: clamp(3rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem) 5rem;
+  }
+  .chapter-nav {
+    position: sticky;
+    top: calc(var(--bar) + 2.5rem);
+    grid-column: 2;
+    grid-row: 1;
+    max-height: calc(100dvh - var(--bar) - 5rem);
+    overflow: auto;
+  }
+  .chapter-nav a {
+    display: block;
+    padding: 0.6rem 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    border-left: 1px solid var(--line);
+  }
+  .chapter-nav a:hover {
+    color: var(--ink);
+  }
+  .chapter-nav a[aria-current] {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+  .chapter-nav a:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (max-width: 965px) {
+    .reading-grid {
+      display: block;
+    }
+    .chapter-nav {
+      display: none;
+    }
+    .article-body {
+      margin-inline: auto;
+      max-width: 45rem;
+    }
+  }
+</style>
 <style is:global>
   .article-body {
-    font-size: 1.125rem;
-    line-height: 1.75;
-    color: #d1d5db;
+    font-size: clamp(1.07rem, 1.35vw, 1.19rem);
+    line-height: 1.8;
+    color: #c8cbd2;
+    overflow-wrap: anywhere;
   }
   .article-body > * + * {
-    margin-top: 1.25em;
+    margin-top: 1.3em;
+  }
+  .article-body :is(h2, h3) {
+    scroll-margin-top: 2rem;
+    margin-top: 2em;
+    font-weight: 545;
+    letter-spacing: -0.04em;
+    line-height: 1.16;
+    color: var(--ink);
+    text-wrap: balance;
   }
   .article-body h2 {
-    margin-top: 2.25em;
-    font-size: 1.75rem;
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: #f3f4f6;
+    font-size: clamp(1.8rem, 2.65vw, 2.35rem);
   }
   .article-body h3 {
-    margin-top: 1.75em;
-    font-size: 1.3rem;
-    line-height: 1.3;
-    font-weight: 600;
-    color: #f3f4f6;
+    font-size: 1.42rem;
   }
-  .article-body h2 + *,
-  .article-body h3 + * {
-    margin-top: 0.75em;
+  .article-body :is(h2, h3) + * {
+    margin-top: 0.95em;
   }
-  .article-body a {
-    color: var(--accent-text);
+  .article-body a:not(.text-link):not(:has(img)) {
+    color: var(--accent-color);
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
     text-decoration-thickness: 1px;
+    text-underline-offset: 0.21em;
   }
-  .article-body a:hover {
-    text-decoration-thickness: 2px;
+  .article-body a:not(.text-link):hover {
+    text-decoration-color: currentColor;
   }
   .article-body strong {
-    font-weight: 600;
-    color: #f3f4f6;
+    font-weight: 630;
+    color: var(--ink);
   }
-  .article-body ul,
-  .article-body ol {
+  .article-body :is(ul, ol) {
     padding-left: 1.4em;
   }
   .article-body ul {
@@ -145,39 +227,51 @@ const Content = rendered?.Content;
     margin-top: 0.4em;
   }
   .article-body li::marker {
-    color: #6b7280;
+    color: var(--accent-color);
   }
   .article-body blockquote {
     padding: 0.25em 0 0.25em 1.25em;
-    border-left: 1px solid #4b5563;
+    border-left: 2px solid var(--accent-color);
     font-style: italic;
-    color: #9ca3af;
+    color: var(--body);
   }
   .article-body :not(pre) > code {
-    font-family: var(--font-mono);
-    font-size: 0.875em;
+    font: 500 0.85em var(--font-mono);
     padding: 0.1em 0.35em;
-    border-radius: 4px;
-    background: rgb(255 255 255 / 0.07);
-    color: #e5e7eb;
+    background: var(--line);
+    border-radius: 0.25rem;
   }
   .article-body pre {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    line-height: 1.65;
+    font: 500 0.875rem/1.65 var(--font-mono);
     padding: 1.1rem 1.25rem;
-    border-radius: 6px;
-    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 0.6rem;
     overflow-x: auto;
   }
   .article-body img {
     max-width: 100%;
     height: auto;
-    border-radius: 6px;
-    background: var(--paper);
+    border-radius: 0.6rem;
+  }
+  .article-body figure {
+    margin-block: 2.4em;
+  }
+  .article-body figure:first-child {
+    margin-top: 0;
+  }
+  .article-body figure a:has(img) {
+    padding: 0;
+    background-color: var(--paper);
+    border-radius: 0.6rem;
+  }
+  .article-body figcaption {
+    font: 400 0.88rem/1.65 var(--font-sans);
+    color: var(--muted);
+  }
+  .article-body figcaption em {
+    font-style: normal;
   }
   .article-body hr {
-    margin: 3em 0;
-    border-color: rgb(255 255 255 / 0.1);
+    margin-block: 3em;
+    border-color: var(--line);
   }
 </style>

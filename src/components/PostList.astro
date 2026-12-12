@@ -1,40 +1,118 @@
 ---
-import { formatDate, type Post } from "../lib/blog";
+import { formatDate, readingTime, type Post } from "../lib/blog";
+import Icon from "./Icon.astro";
 
 interface Props {
   posts: Post[];
   headingLevel?: "h2" | "h3";
 }
-
 const { posts, headingLevel: Heading = "h3" } = Astro.props;
 ---
 
-<ol class="divide-y divide-gray-700/70 border-y border-gray-700/70">
-  {
-    posts.map((post) => (
-      <li>
-        <article class="group relative py-7 sm:py-8">
-          <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-gray-400">
+<ol class="divide-y divide-line">
+  {posts.map((post, index) => (
+    <li class="py-12 first:pt-0 last:pb-0" data-reveal>
+      <article class="story group relative">
+        {post.data.socialImage && (
+          <div class="cover">
+            <img
+              src={post.data.socialImage.src}
+              alt=""
+              width="600"
+              height="420"
+              loading={Heading === "h2" && index === 0 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          </div>
+        )}
+        <div class="story-text">
+          <p class="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
             <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-            {post.data.draft && (
-              <span class="rounded border border-amber-300/40 px-1.5 py-0.5 text-xs text-amber-200">
-                Draft · local preview only
-              </span>
-            )}
+            <span aria-hidden="true">/</span>
+            <span>{readingTime(post)}</span>
+            {post.data.draft && <span class="text-amber-300">Draft · Local preview</span>}
           </p>
-          <Heading class="mt-2 text-2xl sm:text-[1.75rem] font-semibold leading-tight tracking-[-0.015em] text-gray-100 text-balance">
-            <a
-              href={`/blog/${post.id}/`}
-              class="underline decoration-transparent decoration-1 underline-offset-[6px] transition-colors group-hover:decoration-[var(--accent-text)] after:absolute after:inset-0"
-            >
+          <Heading class="headline">
+            <a class="after:absolute after:inset-0" href={`/blog/${post.id}/`}>
               {post.data.title}
             </a>
           </Heading>
-          <p class="mt-3 max-w-[62ch] text-base sm:text-lg leading-relaxed text-gray-300 text-pretty">
-            {post.data.description}
-          </p>
-        </article>
-      </li>
-    ))
-  }
+          <p class="summary">{post.data.description}</p>
+          <span aria-hidden="true" class="text-link mt-5 group-hover:text-accent">
+            Read article <Icon name="right" class="transition-transform group-hover:translate-x-1" />
+          </span>
+        </div>
+      </article>
+    </li>
+  ))}
 </ol>
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: 39% 1fr;
+    align-items: center;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    row-gap: 1.65rem;
+    color: var(--ink);
+  }
+  .cover {
+    border-radius: 1rem;
+    overflow: hidden;
+    aspect-ratio: 1.42;
+    background: #c7c2b9;
+  }
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    mix-blend-mode: multiply;
+    transition: scale 0.8s var(--ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cover img {
+      transform: scale(1.12) translateY(calc((var(--art-progress, 0.5) - 0.5) * 10%));
+    }
+    .story:is(:hover, :focus-within) img {
+      scale: 1.05;
+    }
+  }
+  .story-text:only-child {
+    grid-column: 1 / -1;
+  }
+  .headline {
+    margin-top: 1.3rem;
+    max-width: 29ch;
+    font-size: clamp(1.95rem, 3.25vw, 3.125rem);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+    font-weight: 525;
+    text-wrap: balance;
+  }
+  .summary {
+    margin-top: 1rem;
+    max-width: 53ch;
+    font-size: clamp(1rem, 1.37vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--body);
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  @media (max-width: 760px) {
+    .story {
+      grid-template-columns: 1fr;
+    }
+    .cover {
+      max-height: 26rem;
+    }
+    .headline {
+      margin-top: 1rem;
+    }
+    .eyebrow {
+      font-size: 0.68rem;
+    }
+    .text-link {
+      margin-top: 0.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+import { forecast } from "../../lib/forecast";
+
+// The same hourly samples as the hero, plotted on a shared vertical scale.
+const colors = { Amsterdam: "#69c0ff", Rotterdam: "#ee9dab", Utrecht: "#ac8bff" };
+const series = (Object.keys(forecast) as (keyof typeof forecast)[]).map((city) => ({
+  city,
+  color: colors[city],
+  path: forecast[city].map((value, hour) => `${hour ? "L" : "M"}${x(hour)} ${y(value)}`).join(""),
+}));
+function x(hour: number) {
+  return Math.round(56 + (hour * 510) / (forecast.Amsterdam.length - 1));
+}
+function y(value: number) {
+  return 183 - value * 5;
+}
+---
+
+<svg
+  viewBox="0 0 600 228"
+  role="img"
+  aria-label="Approximate hourly NO₂ forecasts from 9 to 13 December. All three cities peak on 9 December, with the highest prediction in Amsterdam."
+>
+  <defs>
+    {series.map(({ city, color }) => (
+      <linearGradient id={`area-${city}`} x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color={color} stop-opacity=".24" />
+        <stop offset="1" stop-color={color} stop-opacity=".015" />
+      </linearGradient>
+    ))}
+    <linearGradient id="playhead">
+      <stop stop-color="#b1d6ff" stop-opacity="0" />
+      <stop offset=".5" stop-color="#b1d6ff" stop-opacity=".13" />
+      <stop offset="1" stop-color="#b1d6ff" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="plot">
+      <rect x="56" y="24" width="510" height="159" />
+    </clipPath>
+  </defs>
+  <g class="axis">
+    {[0, 10, 20, 30].map((value) => (
+      <g transform={`translate(0 ${y(value)})`}>
+        <path d="M56 0H566" stroke="#93aedc" stroke-opacity={value ? ".17" : ".36"} />
+        <text x="42" y="5" text-anchor="end">
+          {value}
+        </text>
+      </g>
+    ))}
+    {[0, 1, 2, 3, 4].map((day) => (
+      <g transform={`translate(${x(day * 24)} 0)`}>
+        <path d="M0 26V183" stroke="#93aedc" stroke-opacity=".23" stroke-dasharray="3 5" />
+        <text y="211" text-anchor="middle">
+          {day + 9} Dec
+        </text>
+      </g>
+    ))}
+  </g>
+  {series.map(({ city, color, path }) => (
+    <g>
+      <path d={`${path}V183H56Z`} fill={`url(#area-${city})`} />
+      <path
+        d={path}
+        fill="none"
+        stroke={color}
+        stroke-width="2.5"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    </g>
+  ))}
+  <g clip-path="url(#plot)">
+    <g class="cursor">
+      <rect x="-47" y="24" width="94" height="159" fill="url(#playhead)" />
+      <path d="M0 26V183" stroke="#c7e2ff" stroke-width="1.25" opacity=".8" />
+    </g>
+  </g>
+</svg>
+<div class="legend">
+  {series.map(({ city, color }) => (
+    <span style={`--key: ${color}`}>{city}</span>
+  ))}
+</div>
+<style>
+  .axis {
+    fill: #b0bed7;
+    font: 500 15px var(--font-mono);
+  }
+  @container (width < 460px) {
+    .axis {
+      font-size: 20px;
+    }
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3rem clamp(0.65rem, 2vw, 1.9rem);
+    padding: 0.35rem 0.5rem calc(var(--inset) * 0.82);
+    font-size: clamp(0.68rem, 1.03vw, 0.875rem);
+    color: #cfdaee;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .legend span::before {
+    content: "";
+    width: 0.62em;
+    height: 0.62em;
+    background: var(--key);
+    border-radius: 50%;
+  }
+  .cursor {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor {
+      display: block;
+      transform: translateX(calc(56px + var(--art-progress, 0.5) * 510px));
+    }
+  }
+</style>

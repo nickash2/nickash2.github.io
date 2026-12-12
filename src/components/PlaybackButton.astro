@@ -1,0 +1,55 @@
+---
+interface Props {
+  label: string;
+  compact?: boolean;
+}
+const { label, compact } = Astro.props;
+---
+
+<button type="button" class:list={["player", { compact }]} aria-label={`Play ${label}`} data-paused hidden>
+  <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14" aria-hidden="true">
+    <path class="pause" d="M3.3 2h3v12h-3zm6.4 0h3v12h-3z" />
+    <path class="play" d="M3 1.5 14 8 3 14.5Z" />
+  </svg>
+</button>
+<style>
+  .player {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    color: var(--ink);
+  }
+  .player::before {
+    content: "";
+    width: 32px;
+    height: 32px;
+    border: 1px solid #44474d;
+    border-radius: 50%;
+    position: absolute;
+  }
+  .compact {
+    z-index: 1;
+    margin-block: -12px;
+    color: #d7d9f9;
+  }
+  .compact::before {
+    width: 27px;
+    height: 27px;
+    border-color: #676582;
+  }
+  .compact svg {
+    width: 12px;
+  }
+  .player:hover {
+    color: var(--accent-color);
+  }
+  .player:hover::before {
+    border-color: currentColor;
+  }
+  .player[data-paused] .pause,
+  .player:not([data-paused]) .play {
+    display: none;
+  }
+</style>

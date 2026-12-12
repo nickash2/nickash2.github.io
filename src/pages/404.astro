@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config";
+import Icon from "../components/Icon.astro";
+---
+
+<BaseLayout title={`Page not found — ${siteConfig.name}`}>
+  <section class="wrap section-pad">
+    <p class="eyebrow mb-6 text-accent">404</p>
+    <h1 class="page-title">
+      Page not found<span class="text-accent">.</span>
+    </h1>
+    <a class="action mt-10" href="/">
+      <Icon name="left" /> Back home
+    </a>
+  </section>
+</BaseLayout>
