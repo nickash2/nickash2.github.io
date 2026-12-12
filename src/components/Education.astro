@@ -1,24 +1,29 @@
 ---
 import { siteConfig } from "../config";
-import Section from "./Section.astro";
 import EntryCard from "./EntryCard.astro";
-const hasEducation = siteConfig.education && siteConfig.education.length > 0;
 ---
 
-{
-  hasEducation && (
-    <Section id="education" title="Education">
-      <div class="space-y-8">
-        {siteConfig.education.map((edu) => (
-          <EntryCard
-            title={edu.degree}
-            subtitle={edu.school}
-            dateRange={edu.dateRange}
-            logo={edu.logo}
-            items={edu.achievements}
-          />
-        ))}
-      </div>
-    </Section>
-  )
-}
+{siteConfig.education?.length > 0 && (
+  <section
+    id="education"
+    class="wrap section-pad split-section border-t border-line"
+    aria-labelledby="education-heading"
+  >
+    <h2 class="heading" id="education-heading" data-reveal>
+      Education
+    </h2>
+    <ol class="space-y-7 min-[851px]:pl-[clamp(1.7rem,3vw,3rem)]">
+      {siteConfig.education.map((school) => (
+        <li data-reveal>
+          <h3 class="institution">
+            {school.logo && (
+              <img src={school.logo} width="44" height="44" alt="" loading="lazy" decoding="async" />
+            )}
+            {school.school}
+          </h3>
+          <EntryCard title={school.degree} dateRange={school.dateRange} items={school.achievements} />
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

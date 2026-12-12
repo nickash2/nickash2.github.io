@@ -12,3 +12,12 @@ export type Post = Awaited<ReturnType<typeof getPosts>>[number];
 
 export const formatDate = (date: Date) =>
   date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+export function readingTime(post: Post) {
+  const words =
+    post.body
+      ?.replace(/<[^>]+>|\]\([^)]+\)/g, " ")
+      .trim()
+      .split(/\s+/).length ?? 0;
+  return `${Math.max(1, Math.ceil(words / 220))} min read`;
+}

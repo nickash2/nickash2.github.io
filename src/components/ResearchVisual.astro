@@ -1,0 +1,87 @@
+---
+import type { Project } from "../config";
+import ForecastChart from "./art/ForecastChart.astro";
+import DenseNet from "./art/DenseNet.astro";
+import PlaybackButton from "./PlaybackButton.astro";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const charts = {
+  forecast: { Chart: ForecastChart, title: "NO₂ forecasts", model: "PI-GCN-GRU" },
+  densenet: { Chart: DenseNet, title: "OCT classifier", model: "DenseNet121" },
+};
+const { Chart, title, model } = charts[project.visual];
+---
+
+<figure class:list={["research-visual", project.visual]} style={`--visual-name: work-${project.slug}`}>
+  <figcaption>
+    <span>{title}</span>
+    <span class="model" data-oct-controls={project.visual === "densenet" ? "" : undefined}>
+      {model}
+      {project.visual === "densenet" && <PlaybackButton label="OCT animation" compact />}
+    </span>
+  </figcaption>
+  <Chart />
+</figure>
+
+<style>
+  .research-visual {
+    --tint: #6899ff;
+    --inset: clamp(1.45rem, 2.4vw, 2.35rem);
+    background-color: #0c111e;
+    background-image: radial-gradient(
+      ellipse at 50% 60%,
+      color-mix(in srgb, var(--tint) 11%, transparent),
+      transparent 80%
+    );
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .densenet {
+    --tint: #a38aff;
+    background-color: #101020;
+  }
+  :global(.project) .research-visual {
+    border-bottom: 1px solid var(--line);
+  }
+  /* The pause control sits above the stretched project link. */
+  :global(.project) .densenet {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .model :global(button) {
+    pointer-events: auto;
+  }
+  figcaption {
+    padding: calc(var(--inset) * 0.85) var(--inset) 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: #e0e6f4;
+    font-weight: 525;
+    font-size: clamp(0.9rem, 1.17vw, 1.05rem);
+    letter-spacing: -0.02em;
+  }
+  .model {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    color: color-mix(in srgb, var(--tint) 42%, white);
+    font: 500 clamp(0.68rem, 0.95vw, 0.8rem) var(--font-mono);
+    letter-spacing: 0.025em;
+  }
+  .research-visual > :global(svg) {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .research-visual {
+      view-transition-name: var(--visual-name);
+    }
+  }
+</style>

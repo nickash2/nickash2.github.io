@@ -1,42 +1,196 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
 
-/* --accent-color is injected on <html> from siteConfig.accentColor. */
 :root {
-  --accent-color: #1d4ed8;
-  --accent-text: color-mix(in srgb, var(--accent-color) 50%, white);
-  --page-bg: #0f1419;
-  --page-fg: #e6e6e6;
-  /* Softened surface for paper figures, so white charts don't glare on the dark page. */
-  --paper: #dcdfe4;
+  color-scheme: dark;
+  --bg: #080a10;
+  --surface: #10131c;
+  --ink: #f5f6f7;
+  --body: #bbc2d0;
+  --muted: #9ba4b8;
+  --line: #252a36;
+  --paper: #eeeff0;
+  --gutter: clamp(1.25rem, 6.5vw, 7.5rem);
+  --bar: clamp(4.5rem, 6.25vw, 5.75rem);
+  --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
 }
 
 @theme inline {
   --color-accent: var(--accent-color);
-  --color-accent-text: var(--accent-text);
-  --color-page: var(--page-bg);
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: "Geist Variable", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 html {
-  background-color: var(--page-bg);
-  scroll-padding-top: 5rem;
+  background: var(--bg);
+  scroll-padding-top: var(--bar);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+::selection {
+  color: var(--bg);
+  background-color: var(--accent-color);
+}
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 5px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  transition:
+    color 0.22s,
+    background-color 0.22s,
+    border-color 0.22s;
+}
+[hidden] {
+  display: none !important;
+}
+
+@layer components {
+  .wrap {
+    width: min(100% - var(--gutter) * 2, 80rem);
+    margin-inline: auto;
+  }
+  .eyebrow {
+    font: 500 0.75rem/1.5 var(--font-mono);
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1.35rem;
+    min-height: 3rem;
+    border-radius: 100px;
+    background: var(--accent-color);
+    color: #070d1d;
+    font-weight: 580;
+    font-size: 0.9375rem;
+    letter-spacing: -0.025em;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      transform 0.35s var(--ease);
+  }
+  .action:hover {
+    background: color-mix(in srgb, var(--accent-color) 78%, white);
+    transform: translateY(-2px);
+  }
+  .action:active {
+    transform: translateY(0);
+  }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    letter-spacing: -0.018em;
+    font-weight: 500;
+  }
+  .text-link:hover {
+    color: var(--accent-color);
+  }
+  .text-link svg,
+  .action svg {
+    transition: transform 0.35s var(--ease);
+  }
+  .text-link:hover .diagonal,
+  .action:hover .diagonal {
+    transform: translate(2px, -2px);
+  }
+  .heading {
+    font-size: clamp(2.15rem, 3.55vw, 3.45rem);
+    font-weight: 540;
+    line-height: 1.08;
+    letter-spacing: -0.048em;
+    text-wrap: balance;
+  }
+  .page-title {
+    font-size: clamp(2.65rem, 5.75vw, 5.75rem);
+    letter-spacing: -0.052em;
+    font-weight: 555;
+    line-height: 1.025;
+    text-wrap: balance;
+  }
+  .split-section {
+    display: grid;
+    align-items: start;
+    gap: 2.5rem;
+  }
+  @media (min-width: 851px) {
+    .split-section {
+      grid-template-columns: 33% 1fr;
+      gap: 8%;
+    }
+  }
+  .institution {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: clamp(1.3rem, 1.9vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    font-weight: 540;
+    text-wrap: pretty;
+  }
+  .institution img {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 0.55rem;
+    object-fit: contain;
+    background: white;
+  }
+  .section-pad {
+    padding-block: clamp(3.75rem, 5.6vw, 5.5rem);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+  /* Carry the selected research graphic from the portfolio into its project. */
+  @view-transition {
+    navigation: auto;
+  }
+  #header {
+    view-transition-name: site-header;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: var(--ease);
+  }
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--page-bg);
-  color: var(--page-fg);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
-  border-radius: 4px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

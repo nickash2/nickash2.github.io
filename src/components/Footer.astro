@@ -1,39 +1,106 @@
 ---
 import { siteConfig } from "../config";
-import { navItems } from "../navItems";
+import Icon from "./Icon.astro";
 import SocialLinks from "./SocialLinks.astro";
+const email = siteConfig.social?.email;
 ---
 
-<footer class="bg-gray-800 border-t border-gray-700">
-  <div class="mx-auto max-w-6xl px-6 py-12 lg:px-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-      <div class="flex flex-col gap-4">
-        <p class="text-2xl font-bold text-gray-100">{siteConfig.name}</p>
-        <p class="text-base text-gray-300">{siteConfig.title}</p>
-        <SocialLinks class="-ml-2" />
+<footer id="contact">
+  <div class="wrap">
+    {email && (
+      <div class="section-pad" data-reveal>
+        <h2 class="eyebrow mb-5 text-muted">Get in touch</h2>
+        <div class="flex items-center gap-3 sm:gap-6">
+          <a class="address" href={`mailto:${email}`}>
+            {email}
+          </a>
+          <button class="copy" aria-label="Copy email address" data-email={email} hidden>
+            <Icon name="copy" size={20} />
+            <Icon name="check" size={20} />
+            <span class="feedback" role="status"></span>
+          </button>
+        </div>
       </div>
-
-      <div class="flex flex-col md:items-end gap-4">
-        <nav aria-label="Footer">
-          <ul class="flex flex-wrap gap-x-6 gap-y-1">
-            {
-              navItems.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    class="inline-flex items-center min-h-11 text-sm text-gray-300 hover:text-white transition-colors"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-        <p class="text-sm text-gray-400">
-          © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
-        </p>
-      </div>
+    )}
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-6 md:py-8">
+      <p class="order-3 w-full text-sm text-muted sm:order-none sm:w-auto">
+        © {new Date().getFullYear()} {siteConfig.name}
+      </p>
+      <SocialLinks labels />
+      <a href="#top" class="text-link text-sm">
+        Back to top <Icon name="up" size={16} />
+      </a>
     </div>
   </div>
 </footer>
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    background-color: #0c0f17;
+    background-image:
+      radial-gradient(ellipse at 98% 140%, #9a77ff14, transparent 53%),
+      radial-gradient(ellipse at 100% 0%, #4a8dff1a, transparent 52%);
+  }
+  .address {
+    font-size: clamp(1.6rem, 6.35vw, 5.85rem);
+    line-height: 1.16;
+    letter-spacing: -0.048em;
+    font-weight: 525;
+    color: var(--accent-color);
+    overflow-wrap: anywhere;
+  }
+  .address:hover {
+    color: var(--ink);
+  }
+  .copy {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border: 1px solid #44474e;
+    color: var(--body);
+    height: 44px;
+    width: 44px;
+    flex: none;
+    border-radius: 50%;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .copy:hover,
+  .copy.done {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+  .copy:not(.done) :global(svg.check),
+  .copy.done :global(svg.copy) {
+    display: none;
+  }
+  .feedback {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+</style>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>("[data-email]");
+  if (copy && navigator.clipboard?.writeText) {
+    const feedback = copy.querySelector<HTMLElement>(".feedback")!;
+    let timer: number;
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(copy.dataset.email!);
+        copy.classList.add("done");
+        feedback.textContent = "Copied";
+      } catch {
+        feedback.textContent = "Copy failed";
+      }
+      timer = window.setTimeout(() => {
+        feedback.textContent = "";
+        copy.classList.remove("done");
+      }, 2000);
+    });
+  }
+</script>
