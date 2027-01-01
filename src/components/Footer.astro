@@ -24,7 +24,7 @@ const email = siteConfig.social?.email;
     )}
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-6 md:py-8">
       <p class="order-3 w-full text-sm text-muted sm:order-none sm:w-auto">
-        © 2027 {siteConfig.name}
+        © {new Date().getFullYear()} {siteConfig.name}
       </p>
       <SocialLinks labels />
       <a href="#top" class="text-link text-sm">
